@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Proposal for Zayyan Amani — BOR Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold2:#E8CC85;--gold3:#F5EDD4;--gold4:#2A2210;
+  --ink:#09090B;--d1:#0F0F11;--d2:#151517;--d3:#1C1C1F;--d4:#232326;
+  --mid:#444;--gray:#666;--muted:#999;--pale:#C8C4BC;
+  --teal:#1BA87A;--teal2:rgba(27,168,122,.12);--teal3:#0D6B4E;
+  --ig:#E1306C;--ig2:rgba(225,48,108,.1);
+  --zoom:#2D8CFF;--zoom2:rgba(45,140,255,.1);
+  --white:#F9F8F5;
+  --r:8px;--rl:14px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--ink);color:var(--white);overflow-x:hidden;cursor:none;line-height:1.6}
+
+/* CURSOR */
+#dot{position:fixed;width:7px;height:7px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform .1s,opacity .2s}
+#ring{position:fixed;width:28px;height:28px;border:1px solid rgba(201,168,76,.35);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:left .08s cubic-bezier(.23,1,.32,1),top .08s cubic-bezier(.23,1,.32,1)}
+.hov #dot{transform:translate(-50%,-50%) scale(3.5);opacity:.3}
+.hov #ring{opacity:0}
+
+/* PROGRESS */
+#bar{position:fixed;top:0;left:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold2));z-index:9000;width:0;transition:width .06s}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:500;padding:1.4rem 3rem;display:flex;justify-content:space-between;align-items:center;transition:all .4s}
+nav.s{background:rgba(9,9,11,.94);backdrop-filter:blur(20px);border-bottom:1px solid rgba(201,168,76,.08)}
+.logo{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:500;color:var(--gold);letter-spacing:.06em;text-decoration:none}
+.logo b{color:var(--white);font-weight:400}
+.nr{display:flex;gap:.6rem;align-items:center}
+.npill{font-size:.68rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:.4rem 1rem;border:1px solid rgba(255,255,255,.07);border-radius:20px;text-decoration:none;transition:all .2s;cursor:none}
+.npill:hover{color:var(--gold);border-color:rgba(201,168,76,.3)}
+.ncta{font-size:.68rem;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--ink);background:var(--gold);padding:.5rem 1.2rem;border-radius:20px;border:none;cursor:none;transition:background .2s}
+.ncta:hover{background:var(--gold2)}
+
+/* ══ HERO ══ */
+#hero{min-height:100vh;display:flex;align-items:center;position:relative;overflow:hidden;padding-top:5rem}
+#heroCanvas{position:absolute;inset:0;width:100%;height:100%}
+.hov-over{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 60% 40%,rgba(201,168,76,.04),transparent),linear-gradient(160deg,rgba(9,9,11,.97) 50%,rgba(9,9,11,.8))}
+.hero-inner{position:relative;z-index:2;padding:0 3rem;max-width:1100px;display:grid;grid-template-columns:1fr 1fr;gap:5rem;align-items:center;width:100%}
+.hero-l{}
+.hero-eyebrow{font-size:.65rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);margin-bottom:2rem;opacity:0;animation:fU .7s .2s forwards;display:flex;align-items:center;gap:10px}
+.hero-eyebrow::before{content:'';width:22px;height:1px;background:var(--gold);display:block}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2.8rem,4.5vw,4.4rem);font-weight:400;line-height:1.05;opacity:0;animation:fU .8s .4s forwards}
+h1 em{font-style:italic;color:var(--gold)}
+.hero-sub{font-size:.95rem;color:var(--pale);line-height:1.85;font-weight:300;margin:1.8rem 0 2.4rem;opacity:0;animation:fU .7s .65s forwards;max-width:440px}
+.hero-pills{display:flex;flex-wrap:wrap;gap:.6rem;opacity:0;animation:fU .7s .85s forwards;margin-bottom:2.4rem}
+.hp{font-size:.68rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:.4rem .9rem;border-radius:20px;border:1px solid}
+.hp.g{color:var(--gold);border-color:rgba(201,168,76,.3);background:rgba(201,168,76,.06)}
+.hp.t{color:var(--teal);border-color:rgba(27,168,122,.3);background:var(--teal2)}
+.hp.i{color:var(--ig);border-color:rgba(225,48,108,.3);background:var(--ig2)}
+.hp.z{color:var(--zoom);border-color:rgba(45,140,255,.3);background:var(--zoom2)}
+.hero-btns{display:flex;gap:1rem;opacity:0;animation:fU .7s 1s forwards}
+.btn-p{display:inline-block;background:var(--gold);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;padding:.85rem 2rem;text-decoration:none;border:none;cursor:none;transition:background .2s,transform .15s;border-radius:2px}
+.btn-p:hover{background:var(--gold2);transform:translateY(-2px)}
+.btn-s{display:inline-block;font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--pale);text-decoration:none;padding:.85rem 0;border-bottom:1px solid rgba(200,196,188,.2);transition:color .2s,border-color .2s;cursor:none}
+.btn-s:hover{color:var(--gold);border-color:rgba(201,168,76,.4)}
+/* Hero right — "already have" card */
+.hero-r{opacity:0;animation:fR .8s .6s forwards}
+.have-card{background:var(--d2);border:1px solid rgba(255,255,255,.06);border-radius:var(--rl);padding:2rem;margin-bottom:1rem}
+.hc-title{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:1.2rem;padding-bottom:.8rem;border-bottom:1px solid rgba(255,255,255,.05)}
+.hc-row{display:flex;align-items:center;gap:.9rem;padding:.7rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.hc-row:last-child{border-bottom:none}
+.hc-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;flex-shrink:0}
+.hc-label{font-size:.8rem;font-weight:500;color:var(--white)}
+.hc-val{font-size:.72rem;color:var(--muted);margin-top:.1rem}
+.check{width:16px;height:16px;border-radius:50%;background:rgba(27,168,122,.15);border:1px solid rgba(27,168,122,.3);display:flex;align-items:center;justify-content:center;margin-left:auto;flex-shrink:0}
+.check svg{width:8px;height:8px;stroke:var(--teal);stroke-width:2.5;fill:none}
+.add-card{background:linear-gradient(135deg,rgba(201,168,76,.08),rgba(201,168,76,.02));border:1px solid rgba(201,168,76,.2);border-radius:var(--rl);padding:1.5rem 2rem}
+.add-title{font-size:.62rem;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);margin-bottom:1rem}
+.add-item{display:flex;align-items:center;gap:.7rem;padding:.4rem 0;font-size:.8rem;color:var(--pale)}
+.add-item::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--gold);flex-shrink:0}
+
+/* ══ DIVIDER marquee ══ */
+.mq{background:var(--gold);overflow:hidden;padding:.6rem 0}
+.mq-t{display:flex;animation:mq 22s linear infinite;white-space:nowrap}
+.mq-i{font-size:.62rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--ink);padding:0 2rem;flex-shrink:0}
+.mq-sep{color:rgba(0,0,0,.25);font-size:.5rem}
+
+/* ══ SECTION SHARED ══ */
+section{padding:6rem 3rem;position:relative}
+.sec-tag{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);margin-bottom:.9rem;display:flex;align-items:center;gap:9px}
+.sec-tag::before{content:'';width:16px;height:1px;background:var(--gold);display:block}
+.sec-h{font-family:'Playfair Display',serif;font-size:clamp(2rem,3.2vw,3rem);font-weight:400;line-height:1.1;margin-bottom:1rem}
+.sec-h em{font-style:italic;color:var(--gold)}
+.sec-body{font-size:.9rem;color:var(--pale);line-height:1.85;font-weight:300;max-width:520px}
+.inner{max-width:1200px;margin:0 auto}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .65s,transform .65s}
+.reveal-l{opacity:0;transform:translateX(-24px);transition:opacity .65s,transform .65s}
+.reveal-r{opacity:0;transform:translateX(24px);transition:opacity .65s,transform .65s}
+.vis{opacity:1!important;transform:none!important}
+.d1{transition-delay:.05s}.d2{transition-delay:.1s}.d3{transition-delay:.15s}
+.d4{transition-delay:.2s}.d5{transition-delay:.25s}.d6{transition-delay:.3s}
+.d7{transition-delay:.35s}.d8{transition-delay:.4s}.d9{transition-delay:.45s}
+.d10{transition-delay:.5s}.d11{transition-delay:.55s}.d12{transition-delay:.6s}
+
+/* ══ THREE PILLARS ══ */
+#pillars{background:var(--d1)}
+.pillars-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:4rem;background:rgba(255,255,255,.03)}
+
+.pillar{background:var(--d2);padding:3rem 2.5rem;position:relative;overflow:hidden;transition:background .35s;cursor:default}
+.pillar:hover{background:var(--d3)}
+.pillar::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;transform:scaleX(0);transform-origin:left;transition:transform .45s}
+.pillar:hover::before{transform:scaleX(1)}
+.pillar.wa::before{background:var(--teal)}
+.pillar.ig::before{background:var(--ig)}
+.pillar.wb::before{background:var(--zoom)}
+.p-num{font-family:'Playfair Display',serif;font-size:5rem;font-weight:400;line-height:1;color:rgba(255,255,255,.04);position:absolute;top:1.5rem;right:1.8rem;letter-spacing:-.04em}
+.p-icon-wrap{width:52px;height:52px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:1.8rem;font-size:1.4rem;border:1px solid}
+.wa .p-icon-wrap{background:var(--teal2);border-color:rgba(27,168,122,.25)}
+.ig .p-icon-wrap{background:var(--ig2);border-color:rgba(225,48,108,.2)}
+.wb .p-icon-wrap{background:var(--zoom2);border-color:rgba(45,140,255,.2)}
+.p-title{font-size:1.1rem;font-weight:500;margin-bottom:.6rem}
+.wa .p-title{color:var(--teal)}
+.ig .p-title{color:var(--ig)}
+.wb .p-title{color:var(--zoom)}
+.p-desc{font-size:.82rem;color:var(--muted);line-height:1.75;font-weight:300;margin-bottom:2rem}
+.p-items{list-style:none;display:flex;flex-direction:column;gap:.5rem}
+.p-items li{font-size:.78rem;color:var(--pale);padding-left:1.1rem;position:relative;line-height:1.5;font-weight:400}
+.p-items li::before{content:'';position:absolute;left:0;top:.55em;width:4px;height:4px;border-radius:50%}
+.wa .p-items li::before{background:var(--teal)}
+.ig .p-items li::before{background:var(--ig)}
+.wb .p-items li::before{background:var(--zoom)}
+
+/* ══ WEBINAR VISUAL ══ */
+#webinar{background:var(--ink)}
+.wb-grid{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+/* Zoom mockup */
+.zoom-mock{background:var(--d3);border-radius:var(--rl);overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.zm-bar{background:var(--d4);padding:.8rem 1.2rem;display:flex;align-items:center;gap:.8rem}
+.zm-dot{width:8px;height:8px;border-radius:50%}
+.zm-title{font-size:.7rem;color:var(--muted);font-weight:400;margin-left:.4rem}
+.zm-body{padding:1.5rem}
+.zm-header{background:var(--d4);border-radius:8px;padding:1.2rem;margin-bottom:1rem;text-align:center}
+.zm-event{font-size:.62rem;letter-spacing:.16em;text-transform:uppercase;color:var(--zoom);margin-bottom:.5rem}
+.zm-heading{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:400;margin-bottom:.4rem}
+.zm-meta{font-size:.65rem;color:var(--muted);display:flex;justify-content:center;gap:1.2rem}
+.zm-meta span{display:flex;align-items:center;gap:.3rem}
+.zm-form{background:rgba(255,255,255,.03);border-radius:8px;padding:1.2rem}
+.zm-form-title{font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:.8rem}
+.zm-input{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:4px;color:var(--pale);font-family:'DM Sans',sans-serif;font-size:.75rem;padding:.55rem .8rem;margin-bottom:.5rem;outline:none}
+.zm-input::placeholder{color:var(--gray)}
+.zm-submit{width:100%;background:var(--zoom);color:white;font-family:'DM Sans',sans-serif;font-size:.72rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;padding:.65rem;border:none;border-radius:4px;margin-top:.2rem;cursor:none}
+.zm-attendees{display:flex;align-items:center;gap:.5rem;margin-top:.8rem}
+.zm-avs{display:flex}
+.zm-av{width:20px;height:20px;border-radius:50%;background:var(--d4);border:1.5px solid var(--d3);margin-left:-6px;font-size:.55rem;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.zm-av:first-child{margin-left:0}
+.zm-att-txt{font-size:.65rem;color:var(--muted)}
+/* webinar types */
+.wb-types{display:flex;flex-direction:column;gap:.8rem;margin-top:2rem}
+.wbt{background:var(--d2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r);padding:1rem 1.4rem;display:flex;gap:1rem;align-items:center;transition:border-color .3s,background .3s;cursor:default}
+.wbt:hover{border-color:rgba(45,140,255,.25);background:var(--d3)}
+.wbt-icon{width:38px;height:38px;background:var(--zoom2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;border:1px solid rgba(45,140,255,.2)}
+.wbt-title{font-size:.82rem;font-weight:500;margin-bottom:.15rem}
+.wbt-sub{font-size:.72rem;color:var(--gray);font-weight:300}
+
+/* ══ INSTAGRAM SECTION ══ */
+#instagram{background:var(--d1)}
+.ig-grid{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+/* Phone mockup */
+.ig-phone{width:200px;margin:0 auto;position:relative}
+.ig-device{background:var(--d3);border-radius:32px;border:1px solid rgba(255,255,255,.07);overflow:hidden;padding:0}
+.ig-screen{padding:1rem .8rem;min-height:380px}
+.ig-notch{width:50px;height:5px;background:rgba(255,255,255,.08);border-radius:3px;margin:0 auto .9rem}
+.ig-ch-head{display:flex;align-items:center;gap:.6rem;margin-bottom:.9rem;padding-bottom:.7rem;border-bottom:1px solid rgba(255,255,255,.05)}
+.ig-av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888);display:flex;align-items:center;justify-content:center;font-size:.55rem;font-weight:700;color:white;flex-shrink:0}
+.ig-ch-name{font-size:.68rem;font-weight:600}
+.ig-ch-sub{font-size:.5rem;color:var(--gray)}
+.ig-post{background:rgba(255,255,255,.03);border-radius:8px;padding:.7rem;margin-bottom:.5rem}
+.ig-post-tag{font-size:.5rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ig);margin-bottom:.3rem;font-weight:600}
+.ig-post-title{font-size:.6rem;font-weight:500;margin-bottom:.25rem;line-height:1.3}
+.ig-post-body{font-size:.52rem;color:var(--muted);line-height:1.4}
+.ig-post-time{font-size:.48rem;color:var(--gray);margin-top:.3rem}
+.ig-live-pill{display:inline-flex;align-items:center;gap:.3rem;background:rgba(225,48,108,.15);border:1px solid rgba(225,48,108,.3);border-radius:20px;padding:.2rem .5rem;margin-top:.4rem}
+.ig-live-dot{width:5px;height:5px;border-radius:50%;background:var(--ig);animation:blink 1.2s ease-in-out infinite}
+.ig-live-txt{font-size:.48rem;font-weight:600;color:var(--ig);letter-spacing:.1em;text-transform:uppercase}
+/* IG features */
+.ig-features{display:flex;flex-direction:column;gap:.8rem;margin-top:2rem}
+.igf{background:var(--d2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r);padding:1rem 1.4rem;display:flex;gap:1rem;align-items:center;transition:all .3s;cursor:default}
+.igf:hover{border-color:rgba(225,48,108,.25);background:var(--d3)}
+.igf-icon{width:36px;height:36px;background:var(--ig2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;border:1px solid rgba(225,48,108,.2)}
+.igf-title{font-size:.82rem;font-weight:500;margin-bottom:.15rem}
+.igf-sub{font-size:.72rem;color:var(--gray);font-weight:300}
+
+/* ══ WHATSAPP SECTION ══ */
+#whatsapp{background:var(--ink)}
+.wa-grid{display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.wa-mock{background:var(--d3);border-radius:var(--rl);overflow:hidden;border:1px solid rgba(255,255,255,.06)}
+.wa-top{background:#1A2B22;padding:1rem 1.2rem;display:flex;align-items:center;gap:.8rem}
+.wa-av{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--teal3));display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:white;flex-shrink:0}
+.wa-gname{font-size:.82rem;font-weight:500}
+.wa-gmeta{font-size:.62rem;color:rgba(255,255,255,.45)}
+.wa-body{padding:1rem;display:flex;flex-direction:column;gap:.5rem;background:#0D1B14;min-height:220px}
+.wm{padding:.55rem .8rem;border-radius:8px;max-width:80%;font-size:.62rem;line-height:1.45}
+.wm.in{background:#1A2B22;color:rgba(255,255,255,.8);border-radius:8px 8px 8px 2px}
+.wm.out{background:#005C4B;color:rgba(255,255,255,.9);margin-left:auto;border-radius:8px 8px 2px 8px}
+.wm.sys{background:rgba(255,255,255,.04);color:rgba(255,255,255,.4);font-size:.55rem;text-align:center;margin:0 auto;border-radius:20px;padding:.25rem .8rem}
+.wm.pin{background:rgba(27,168,122,.12);border:1px solid rgba(27,168,122,.25);color:rgba(255,255,255,.7);border-radius:6px;font-size:.58rem}
+.wm-name{font-size:.52rem;color:var(--teal);font-weight:600;margin-bottom:.2rem}
+.wa-features{display:flex;flex-direction:column;gap:.8rem;margin-top:2rem}
+.waf{background:var(--d2);border:1px solid rgba(255,255,255,.05);border-radius:var(--r);padding:1rem 1.4rem;display:flex;gap:1rem;align-items:center;transition:all .3s;cursor:default}
+.waf:hover{border-color:rgba(27,168,122,.25);background:var(--d3)}
+.waf-icon{width:36px;height:36px;background:var(--teal2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0;border:1px solid rgba(27,168,122,.2)}
+.waf-title{font-size:.82rem;font-weight:500;margin-bottom:.15rem}
+.waf-sub{font-size:.72rem;color:var(--gray);font-weight:300}
+
+/* ══ PROOF (no images) ══ */
+#proof{background:var(--d1)}
+.proof-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px;background:rgba(255,255,255,.03);margin-top:4rem}
+.pc{background:var(--d2);padding:2.5rem 2rem;position:relative;overflow:hidden;transition:background .3s;cursor:default}
+.pc:hover{background:var(--d3)}
+.pc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--pc-accent);transform:scaleX(0);transform-origin:left;transition:transform .4s}
+.pc:hover::after{transform:scaleX(1)}
+.pc-init{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:400;margin-bottom:1.5rem;border:1px solid;color:var(--pc-accent);border-color:rgba(255,255,255,.08);background:rgba(255,255,255,.03)}
+.pc-niche{font-size:.6rem;letter-spacing:.16em;text-transform:uppercase;color:var(--pc-accent);margin-bottom:.4rem}
+.pc-name{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:400;margin-bottom:1.4rem}
+.pc-stats{display:flex;flex-direction:column;gap:.4rem}
+.pc-row{display:flex;justify-content:space-between;padding:.45rem 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:.75rem}
+.pc-row:last-child{border-bottom:none}
+.pc-l{color:var(--gray);font-weight:300}
+.pc-v{font-weight:500;color:var(--gold2)}
+
+/* ══ PRICING ══ */
+#pricing{background:var(--ink)}
+.pr-intro{text-align:center;max-width:560px;margin:0 auto 4rem}
+.pr-cards{display:grid;grid-template-columns:1fr 1fr;gap:2px;max-width:860px;margin:0 auto 2.5rem;background:rgba(201,168,76,.1)}
+.prc{background:var(--d2);padding:3.2rem 2.8rem;position:relative}
+.prc.best{background:var(--d3)}
+.pr-badge{position:absolute;top:1.4rem;right:1.4rem;background:var(--gold);color:var(--ink);font-size:.58rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:.3rem .7rem;border-radius:2px}
+.pr-opt{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:.8rem}
+.pr-name{font-family:'Playfair Display',serif;font-size:2rem;font-weight:400;margin-bottom:.4rem}
+.pr-amt{font-family:'Playfair Display',serif;font-size:3rem;font-weight:400;color:var(--gold);line-height:1;margin:.6rem 0 .3rem}
+.pr-note{font-size:.72rem;color:var(--gray);margin-bottom:1.8rem;font-weight:300}
+.pr-div{height:1px;background:rgba(255,255,255,.05);margin:1.4rem 0}
+.pr-rows{display:flex;flex-direction:column;gap:.3rem;margin-bottom:1.6rem}
+.pr-row{display:flex;justify-content:space-between;padding:.45rem 0;font-size:.78rem}
+.pr-row.hl{background:rgba(201,168,76,.07);padding:.45rem .7rem;margin:0 -.7rem}
+.pr-rl{color:var(--pale);font-weight:300}
+.pr-rv{font-weight:500}
+.pr-rv.g{color:var(--gold)}
+.pr-rv.s{color:var(--teal)}
+.pr-rv.x{color:var(--gray);text-decoration:line-through;font-size:.7rem;font-weight:300}
+.inst-boxes{display:flex;flex-direction:column;gap:5px;margin-bottom:1.4rem}
+.ib{background:var(--d4);border-left:2px solid var(--ib-c);padding:.75rem 1rem;display:flex;justify-content:space-between;align-items:center}
+.ib.i1{--ib-c:var(--gold)}
+.ib.i2,.ib.i3{--ib-c:rgba(255,255,255,.12)}
+.ib-l{font-size:.73rem;color:var(--pale);font-weight:300}
+.ib-s{font-size:.6rem;color:var(--gray);margin-top:.15rem}
+.ib-v{font-size:.88rem;font-weight:500;color:var(--white)}
+.pr-btn{display:block;text-align:center;font-family:'DM Sans',sans-serif;font-size:.7rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;padding:.85rem;border:none;cursor:none;text-decoration:none;transition:all .2s}
+.pr-btn.gold{background:var(--gold);color:var(--ink)}
+.pr-btn.gold:hover{background:var(--gold2)}
+.pr-btn.dark{background:var(--d4);color:var(--white);border:1px solid rgba(255,255,255,.08)}
+.pr-btn.dark:hover{border-color:rgba(255,255,255,.18)}
+/* includes */
+.pr-inc{max-width:860px;margin:0 auto}
+.pr-inc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:rgba(255,255,255,.03)}
+.pic{background:var(--d2);padding:2rem}
+.pic-head{font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:1rem;padding-bottom:.7rem;border-bottom:2px solid var(--pic-c);color:var(--pic-c)}
+.pic-list{list-style:none;display:flex;flex-direction:column;gap:.35rem}
+.pic-list li{font-size:.72rem;color:var(--gray);padding:.3rem 0 .3rem .9rem;border-bottom:1px solid rgba(255,255,255,.03);position:relative;line-height:1.4;font-weight:300}
+.pic-list li::before{content:'';position:absolute;left:0;top:.6em;width:4px;height:4px;border-radius:50%;background:var(--pic-c);opacity:.6}
+
+/* ══ CTA ══ */
+#cta{padding:0;position:relative;min-height:65vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.cta-bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=1800&q=80') center/cover;filter:grayscale(50%) brightness(.4)}
+.cta-ov{position:absolute;inset:0;background:rgba(9,9,11,.85)}
+.cta-in{position:relative;z-index:2;text-align:center;padding:6rem 3rem;max-width:620px}
+.cta-h{font-family:'Playfair Display',serif;font-size:clamp(2.4rem,4vw,3.8rem);font-weight:400;line-height:1.08;margin-bottom:1.2rem}
+.cta-h em{font-style:italic;color:var(--gold)}
+.cta-sub{font-size:.88rem;color:var(--pale);line-height:1.85;font-weight:300;margin-bottom:2.6rem}
+.cta-form{display:flex;gap:0;max-width:420px;margin:0 auto .8rem}
+.cf-in{flex:1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);border-right:none;color:var(--white);font-family:'DM Sans',sans-serif;font-size:.8rem;padding:0 1.1rem;height:50px;outline:none;transition:border-color .2s}
+.cf-in:focus{border-color:rgba(201,168,76,.4)}
+.cf-in::placeholder{color:var(--gray)}
+.cf-btn{background:var(--gold);color:var(--ink);font-family:'DM Sans',sans-serif;font-size:.68rem;font-weight:500;letter-spacing:.14em;text-transform:uppercase;padding:0 1.6rem;height:50px;border:none;cursor:none;transition:background .2s;white-space:nowrap}
+.cf-btn:hover{background:var(--gold2)}
+.cta-fine{font-size:.65rem;color:var(--gray);letter-spacing:.05em}
+
+/* FOOTER */
+footer{background:var(--d2);border-top:1px solid rgba(201,168,76,.07);padding:2rem 3rem;display:flex;justify-content:space-between;align-items:center}
+.fl{font-family:'Playfair Display',serif;font-size:1.05rem;font-weight:500;color:var(--gold)}
+.fl b{color:var(--pale);font-weight:400}
+.fc{font-size:.65rem;color:var(--gray)}
+
+/* KEYFRAMES */
+@keyframes fU{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fR{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:translateX(0)}}
+@keyframes mq{to{transform:translateX(-50%)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+</style>
+</head>
+<body>
+
+<div id="dot"></div>
+<div id="ring"></div>
+<div id="bar"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="logo">BOR <b>Studio</b></a>
+  <div class="nr">
+    <a href="#pillars" class="npill">The Add-ons</a>
+    <a href="#proof" class="npill">Results</a>
+    <a href="#pricing" class="npill">Pricing</a>
+    <button class="ncta" onclick="document.getElementById('cta').scrollIntoView({behavior:'smooth'})">Let's Talk</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hov-over"></div>
+  <div class="hero-inner">
+    <div class="hero-l">
+      <p class="hero-eyebrow">A personal proposal for Zayyan Amani</p>
+      <h1>You've built<br>the audience.<br>Now let's <em>monetise</em><br>it properly.</h1>
+      <p class="hero-sub">Zayyan — you already have 10,000+ followers and viral content. What you don't have yet is the conversion infrastructure that turns that attention into deals, investors, and a waiting list.</p>
+      <div class="hero-pills">
+        <span class="hp t">WhatsApp Community</span>
+        <span class="hp i">Instagram Broadcast</span>
+        <span class="hp z">Live Webinars</span>
+        <span class="hp g">DWY — Your Team Executes</span>
+      </div>
+      <div class="hero-btns">
+        <a href="#pillars" class="btn-p">See the build plan</a>
+        <a href="#pricing" class="btn-s">View pricing</a>
+      </div>
+    </div>
+    <div class="hero-r">
+      <div class="have-card">
+        <div class="hc-title">What you already have ✓</div>
+        <div class="hc-row">
+          <div class="hc-icon" style="background:rgba(255,255,255,.04);font-size:1rem">📱</div>
+          <div><div class="hc-label">Viral short-form content</div><div class="hc-val">Videos already gaining traction</div></div>
+          <div class="check"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>
+        </div>
+        <div class="hc-row">
+          <div class="hc-icon" style="background:rgba(255,255,255,.04);font-size:1rem">👥</div>
+          <div><div class="hc-label">10,000+ combined followers</div><div class="hc-val">Engaged audience across platforms</div></div>
+          <div class="check"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>
+        </div>
+        <div class="hc-row">
+          <div class="hc-icon" style="background:rgba(255,255,255,.04);font-size:1rem">🎬</div>
+          <div><div class="hc-label">In-house videographer + editor</div><div class="hc-val">Production team already in place</div></div>
+          <div class="check"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>
+        </div>
+        <div class="hc-row">
+          <div class="hc-icon" style="background:rgba(255,255,255,.04);font-size:1rem">🏙️</div>
+          <div><div class="hc-label">Dubai real estate expertise</div><div class="hc-val">Market knowledge and credibility</div></div>
+          <div class="check"><svg viewBox="0 0 10 8"><polyline points="1,4 3.5,7 9,1"/></svg></div>
+        </div>
+      </div>
+      <div class="add-card">
+        <div class="add-title">What we add in 90 days</div>
+        <div class="add-item">WhatsApp investor community (seeded + converting)</div>
+        <div class="add-item">Instagram broadcast channel (niche authority)</div>
+        <div class="add-item">Live webinar system with Zoom + landing page</div>
+        <div class="add-item">Niche positioning to own a specific market</div>
+        <div class="add-item">Nurture flows that close deals while you sleep</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="mq">
+  <div class="mq-t">
+    <span class="mq-i">WhatsApp Community Build</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Instagram Broadcast</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Live Webinar System</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Zoom Registration Flow</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Investor Education</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Niche Positioning</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Nurture Flows</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Market Update Events</span><span class="mq-sep">◆</span>
+    <span class="mq-i">WhatsApp Community Build</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Instagram Broadcast</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Live Webinar System</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Zoom Registration Flow</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Investor Education</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Niche Positioning</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Nurture Flows</span><span class="mq-sep">◆</span>
+    <span class="mq-i">Market Update Events</span><span class="mq-sep">◆</span>
+  </div>
+</div>
+
+<!-- THREE PILLARS -->
+<section id="pillars">
+  <div class="inner">
+    <p class="sec-tag reveal">The three game-changers</p>
+    <h2 class="sec-h reveal d2">Your content gets eyes.<br><em>These three systems</em> turn eyes into deals.</h2>
+    <p class="sec-body reveal d3" style="margin-bottom:0">You're already ahead of 95% of agents on content. This is the infrastructure layer that converts all of that attention.</p>
+    <div class="pillars-grid" style="margin-top:3rem">
+
+      <!-- WhatsApp -->
+      <div class="pillar wa reveal d1">
+        <div class="p-num">01</div>
+        <div class="p-icon-wrap">💬</div>
+        <div class="p-title">WhatsApp Community</div>
+        <div class="p-desc">A private, niche-specific investor and buyer group. This is where your followers become a warm pipeline — without chasing anyone.</div>
+        <ul class="p-items">
+          <li>Community name, positioning + niche focus</li>
+          <li>Welcome sequence (3-part onboarding flow)</li>
+          <li>First 30-day content drop calendar</li>
+          <li>Growth playbook — seed first 100 members</li>
+          <li>Nurture flow sequences for warm leads</li>
+          <li>Pinned resources, broadcast templates, CTAs</li>
+          <li>Monthly content calendar (M2–3)</li>
+        </ul>
+      </div>
+
+      <!-- Instagram -->
+      <div class="pillar ig reveal d2">
+        <div class="p-num">02</div>
+        <div class="p-icon-wrap">📡</div>
+        <div class="p-title">Instagram Broadcast</div>
+        <div class="p-desc">Your private broadcast to everyone who already follows you. Market insights, off-market listings, event invites — pushing warm audiences toward WhatsApp and webinars.</div>
+        <ul class="p-items">
+          <li>Channel name, bio + positioning setup</li>
+          <li>First 8 broadcast posts written</li>
+          <li>Monthly broadcast framework (4 post types)</li>
+          <li>Webinar invite sequences for broadcast</li>
+          <li>Off-market listing announcement templates</li>
+          <li>Market insight post framework</li>
+          <li>CTA strategy — broadcast → WhatsApp → deal</li>
+        </ul>
+      </div>
+
+      <!-- Webinar -->
+      <div class="pillar wb reveal d3">
+        <div class="p-num">03</div>
+        <div class="p-icon-wrap">🎙️</div>
+        <div class="p-title">Live Webinar System</div>
+        <div class="p-desc">Investor education, market updates, and buyer Q&As — live on Zoom with a custom landing page and registration flow. Positions you as the go-to authority in your niche.</div>
+        <ul class="p-items">
+          <li>Zoom setup + custom branding</li>
+          <li>Landing page — event registration flow</li>
+          <li>3 webinar formats built (investor edu, market update, Q&A)</li>
+          <li>Webinar invite sequence (email + WA + broadcast)</li>
+          <li>Slide deck template for each format</li>
+          <li>Post-webinar follow-up nurture flow</li>
+          <li>Recording → content repurposing strategy</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WEBINAR DEEP DIVE -->
+<section id="webinar">
+  <div class="inner">
+    <div class="wb-grid">
+      <div class="reveal-l">
+        <p class="sec-tag">Webinar system</p>
+        <h2 class="sec-h">Live events that<br><em>build trust</em> at scale.</h2>
+        <p class="sec-body">One live webinar in front of 50 qualified investors does more than 50 individual DM conversations. We build the full system — from registration page to follow-up flow.</p>
+        <div class="wb-types">
+          <div class="wbt">
+            <div class="wbt-icon">📊</div>
+            <div><div class="wbt-title">Investor Education Webinar</div><div class="wbt-sub">Off-plan ROI, market trends, Dubai investment fundamentals</div></div>
+          </div>
+          <div class="wbt">
+            <div class="wbt-icon">🏙️</div>
+            <div><div class="wbt-title">Market Update Session</div><div class="wbt-sub">Monthly live updates — price shifts, new launches, hot areas</div></div>
+          </div>
+          <div class="wbt">
+            <div class="wbt-icon">❓</div>
+            <div><div class="wbt-title">Live Buyer Q&A</div><div class="wbt-sub">Open floor for audience questions — builds trust, closes warm leads</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal-r">
+        <div class="zoom-mock">
+          <div class="zm-bar">
+            <div class="zm-dot" style="background:#FF5F57"></div>
+            <div class="zm-dot" style="background:#FFBD2E"></div>
+            <div class="zm-dot" style="background:#28C940"></div>
+            <span class="zm-title">zoom.us — Zayyan Amani · Live Event Registration</span>
+          </div>
+          <div class="zm-body">
+            <div class="zm-header">
+              <div class="zm-event">Live Webinar · Dubai Real Estate</div>
+              <div class="zm-heading">The Dubai Off-Plan<br>Investor Masterclass</div>
+              <div class="zm-meta">
+                <span>📅 Tuesday, 7:00 PM GST</span>
+                <span>⏱️ 60 min</span>
+              </div>
+            </div>
+            <div class="zm-form">
+              <div class="zm-form-title">Reserve your spot — Free</div>
+              <input class="zm-input" type="text" placeholder="Your name" readonly>
+              <input class="zm-input" type="text" placeholder="WhatsApp number" readonly>
+              <input class="zm-input" type="text" placeholder="Email address" readonly>
+              <button class="zm-submit">Register Now →</button>
+              <div class="zm-attendees" style="margin-top:.7rem">
+                <div class="zm-avs">
+                  <div class="zm-av" style="background:#2D8CFF">ZA</div>
+                  <div class="zm-av" style="background:#1D9E75">MH</div>
+                  <div class="zm-av" style="background:#C9A84C">SP</div>
+                  <div class="zm-av" style="background:#D85A30">VA</div>
+                </div>
+                <span class="zm-att-txt">127 already registered</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INSTAGRAM DEEP DIVE -->
+<section id="instagram">
+  <div class="inner">
+    <div class="ig-grid">
+      <div class="reveal-r" style="order:2">
+        <div style="display:flex;justify-content:center">
+          <div class="ig-phone">
+            <div class="ig-device">
+              <div class="ig-screen">
+                <div class="ig-notch"></div>
+                <div class="ig-ch-head">
+                  <div class="ig-av">ZA</div>
+                  <div>
+                    <div class="ig-ch-name">Zayyan Amani</div>
+                    <div class="ig-ch-sub">Broadcast Channel · 1.2K members</div>
+                  </div>
+                </div>
+                <div class="ig-post">
+                  <div class="ig-post-tag">Market Insight</div>
+                  <div class="ig-post-title">Why Q1 2025 is the best time to buy off-plan in Dubai</div>
+                  <div class="ig-post-body">3 things happening in the market right now that most buyers don't know...</div>
+                  <div class="ig-post-time">Today · 9:14 AM</div>
+                </div>
+                <div class="ig-post">
+                  <div class="ig-post-tag">🔑 Off-Market</div>
+                  <div class="ig-post-title">Before it hits Property Finder — 2BR in Business Bay, AED 1.65M</div>
+                  <div class="ig-post-body">DM me "BUSINESS BAY" to get full details first.</div>
+                  <div class="ig-post-time">Yesterday · 6:30 PM</div>
+                </div>
+                <div class="ig-post">
+                  <div class="ig-post-tag">Live Event</div>
+                  <div class="ig-post-title">Investor Masterclass — Tuesday 7PM</div>
+                  <div class="ig-post-body">Register free via link in bio. 60 minutes that could save you years.</div>
+                  <div class="ig-post-time">2 days ago</div>
+                  <div class="ig-live-pill"><div class="ig-live-dot"></div><span class="ig-live-txt">Register</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal-l" style="order:1">
+        <p class="sec-tag">Instagram Broadcast</p>
+        <h2 class="sec-h">Your followers are<br><em>already warm.</em><br>Start talking to them.</h2>
+        <p class="sec-body">Broadcast channels reach 100% of subscribers — no algorithm. Every market update, listing, or webinar invite lands directly. We build it, write the content, and teach you the cadence.</p>
+        <div class="ig-features">
+          <div class="igf">
+            <div class="igf-icon">📢</div>
+            <div><div class="igf-title">100% delivery, no algorithm</div><div class="igf-sub">Every post reaches your entire subscriber list</div></div>
+          </div>
+          <div class="igf">
+            <div class="igf-icon">🏠</div>
+            <div><div class="igf-title">Off-market listing drops</div><div class="igf-sub">Exclusivity that makes people subscribe and stay</div></div>
+          </div>
+          <div class="igf">
+            <div class="igf-icon">🎫</div>
+            <div><div class="igf-title">Webinar invite pipeline</div><div class="igf-sub">Broadcast → registration page → WhatsApp → close</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHATSAPP DEEP DIVE -->
+<section id="whatsapp">
+  <div class="inner">
+    <div class="wa-grid">
+      <div class="reveal-l">
+        <p class="sec-tag">WhatsApp Community</p>
+        <h2 class="sec-h">Where deals<br>actually <em>happen.</em></h2>
+        <p class="sec-body">Your WhatsApp community is where warm followers become buyers and investors. We build the structure, seed the early members, and programme the content that keeps them engaged until they're ready to act.</p>
+        <div class="wa-features">
+          <div class="waf">
+            <div class="waf-icon">🌱</div>
+            <div><div class="waf-title">Community seeding (100 members fast)</div><div class="waf-sub">Growth playbook to fill the room from day one</div></div>
+          </div>
+          <div class="waf">
+            <div class="waf-icon">🔄</div>
+            <div><div class="waf-title">Automated nurture flows</div><div class="waf-sub">Lead warm-up sequences running 24/7 without you</div></div>
+          </div>
+          <div class="waf">
+            <div class="waf-icon">📅</div>
+            <div><div class="waf-title">30-day content calendar</div><div class="waf-sub">Value posts, listings, and webinar invites planned out</div></div>
+          </div>
+          <div class="waf">
+            <div class="waf-icon">💰</div>
+            <div><div class="waf-title">Conversion-first structure</div><div class="waf-sub">Every post moves people closer to a conversation</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal-r">
+        <div class="wa-mock">
+          <div class="wa-top">
+            <div class="wa-av">ZA</div>
+            <div>
+              <div class="wa-gname">Zayyan Amani — Dubai Investors 🏙️</div>
+              <div class="wa-gmeta">412 members · tap for info</div>
+            </div>
+          </div>
+          <div class="wa-body">
+            <div class="wm sys">Zayyan added you to the group</div>
+            <div class="wm pin">📌 Welcome! You're in Dubai's most active real estate investor community. New listings, market updates + monthly webinars. DM Zayyan directly via link above.</div>
+            <div class="wm out">🏠 Off-market alert — 2BR Business Bay, AED 1.62M. Handover Q3 2026. First 3 to DM get priority viewing this week.</div>
+            <div class="wm in"><div class="wm-name">Khalid R.</div>DMed you — interested!</div>
+            <div class="wm in"><div class="wm-name">Priya S.</div>Is this still available?</div>
+            <div class="wm out">📊 Joining Tuesday's investor webinar? Free. 60 mins. Link to register 👇<br><span style="color:rgba(45,140,255,.8);font-size:.56rem">zayyanamani.com/webinar</span></div>
+            <div class="wm in"><div class="wm-name">Ahmed K.</div>Already signed up 🙌</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF (no images, initials cards) -->
+<section id="proof">
+  <div class="inner">
+    <p class="sec-tag reveal">This system in action</p>
+    <h2 class="sec-h reveal d2">Agents who built<br><em>exactly this</em> infrastructure.</h2>
+    <div class="proof-cards">
+      <div class="pc reveal d1" style="--pc-accent:var(--gold)">
+        <div class="pc-init">MH</div>
+        <div class="pc-niche">DAMAC Lagoons Specialist</div>
+        <div class="pc-name">Mohammad Hamdan</div>
+        <div class="pc-stats">
+          <div class="pc-row"><span class="pc-l">Transactions</span><span class="pc-v">AED 100M+</span></div>
+          <div class="pc-row"><span class="pc-l">WhatsApp community</span><span class="pc-v">400+ members</span></div>
+          <div class="pc-row"><span class="pc-l">Deals from community</span><span class="pc-v">45 closed</span></div>
+          <div class="pc-row"><span class="pc-l">Cold outreach</span><span class="pc-v">Zero</span></div>
+        </div>
+      </div>
+      <div class="pc reveal d3" style="--pc-accent:var(--teal)">
+        <div class="pc-init" style="color:var(--teal)">SP</div>
+        <div class="pc-niche">Jumeirah Park Specialist</div>
+        <div class="pc-name">Sachin Patel</div>
+        <div class="pc-stats">
+          <div class="pc-row"><span class="pc-l">Revenue from social</span><span class="pc-v">AED 10M+</span></div>
+          <div class="pc-row"><span class="pc-l">Lead source</span><span class="pc-v">100% inbound</span></div>
+          <div class="pc-row"><span class="pc-l">Community conversions</span><span class="pc-v">Consistent</span></div>
+          <div class="pc-row"><span class="pc-l">Cold outreach</span><span class="pc-v">Zero</span></div>
+        </div>
+      </div>
+      <div class="pc reveal d5" style="--pc-accent:#9B8FE8">
+        <div class="pc-init" style="color:#9B8FE8">VA</div>
+        <div class="pc-niche">Dubai Luxury Agent</div>
+        <div class="pc-name">Valentino Arbutina</div>
+        <div class="pc-stats">
+          <div class="pc-row"><span class="pc-l">Followers gained</span><span class="pc-v">100 → 10,000+</span></div>
+          <div class="pc-row"><span class="pc-l">Time to achieve</span><span class="pc-v">2 months</span></div>
+          <div class="pc-row"><span class="pc-l">Pipeline source</span><span class="pc-v">Fully inbound</span></div>
+          <div class="pc-row"><span class="pc-l">Starting point</span><span class="pc-v">Like you — social-first</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="inner">
+    <div class="pr-intro reveal">
+      <p class="sec-tag" style="justify-content:center;display:flex">Your investment</p>
+      <h2 class="sec-h" style="text-align:center">Two ways to start.<br><em>Same outcome.</em></h2>
+      <p style="font-size:.85rem;color:var(--gray);line-height:1.85;font-weight:300;margin-top:.5rem">Because you already have the production team, Zayyan, this is DWY — your team executes, we own the strategy, the systems, and the coaching.</p>
+    </div>
+    <div class="pr-cards reveal d2">
+      <div class="prc best">
+        <div class="pr-badge">Best Value</div>
+        <div class="pr-opt">Option A</div>
+        <div class="pr-name">Pay in Full</div>
+        <div class="pr-amt">AED 30,000</div>
+        <div class="pr-note">Single payment · Save AED 9,000</div>
+        <div class="pr-div"></div>
+        <div class="pr-rows">
+          <div class="pr-row"><span class="pr-rl">Full programme value</span><span class="pr-rv x">AED 39,000</span></div>
+          <div class="pr-row hl"><span class="pr-rl" style="color:var(--white);font-weight:500">You pay</span><span class="pr-rv g" style="font-size:1.05rem">AED 30,000</span></div>
+          <div class="pr-row"><span class="pr-rl">You save</span><span class="pr-rv s">AED 9,000 ✓</span></div>
+        </div>
+        <a href="#cta" class="pr-btn gold">Pay in Full — Apply Now</a>
+      </div>
+      <div class="prc">
+        <div class="pr-opt">Option B</div>
+        <div class="pr-name">3 Installments</div>
+        <div class="pr-amt">AED 39,000</div>
+        <div class="pr-note">Spread over 3 months</div>
+        <div class="pr-div"></div>
+        <div class="inst-boxes">
+          <div class="ib i1">
+            <div><div class="ib-l">Month 1 — upfront today</div><div class="ib-s">Foundation build starts immediately</div></div>
+            <div class="ib-v">AED 15,000</div>
+          </div>
+          <div class="ib i2">
+            <div><div class="ib-l">Month 2</div><div class="ib-s">Sustain · community growth</div></div>
+            <div class="ib-v">AED 12,000</div>
+          </div>
+          <div class="ib i3">
+            <div><div class="ib-l">Month 3</div><div class="ib-s">Scale · renewal conversation</div></div>
+            <div class="ib-v">AED 12,000</div>
+          </div>
+        </div>
+        <a href="#cta" class="pr-btn dark">Choose Installments</a>
+      </div>
+    </div>
+    <div class="pr-inc reveal d3">
+      <p style="font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--gray);text-align:center;margin-bottom:1.2rem">Everything included — both options</p>
+      <div class="pr-inc-grid">
+        <div class="pic" style="--pic-c:var(--gold)">
+          <div class="pic-head">Month 1 — Foundation</div>
+          <ul class="pic-list">
+            <li>Niche positioning + avatar</li>
+            <li>90-day content calendar</li>
+            <li>12 video scripts</li>
+            <li>Hook bank (30 hooks)</li>
+            <li>Ad concepts + story sequences</li>
+            <li>WhatsApp community full build</li>
+            <li>IG broadcast channel setup</li>
+            <li>Zoom webinar + landing page</li>
+            <li>3 webinar formats built</li>
+            <li>Webinar invite sequence</li>
+            <li>Post-webinar nurture flow</li>
+            <li>Growth playbook (100 members)</li>
+          </ul>
+        </div>
+        <div class="pic" style="--pic-c:var(--teal)">
+          <div class="pic-head">Month 2 — Sustain</div>
+          <ul class="pic-list">
+            <li>Monthly strategy session</li>
+            <li>Script + hook reviews (async)</li>
+            <li>Content calendar refresh</li>
+            <li>WA nurture flow execution</li>
+            <li>WA community growth tactics</li>
+            <li>IG broadcast calendar</li>
+            <li>Webinar run coaching (live)</li>
+            <li>Async Slack / WA access</li>
+          </ul>
+        </div>
+        <div class="pic" style="--pic-c:#9B8FE8">
+          <div class="pic-head">Month 3 — Sustain</div>
+          <ul class="pic-list">
+            <li>Monthly strategy session</li>
+            <li>Performance audit</li>
+            <li>Campaign ideation (x2)</li>
+            <li>Webinar optimisation review</li>
+            <li>Community conversion tracking</li>
+            <li>Recording → content strategy</li>
+            <li>Renewal conversation</li>
+            <li>Async Slack / WA access</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta">
+  <div class="cta-bg"></div>
+  <div class="cta-ov"></div>
+  <div class="cta-in reveal">
+    <p class="sec-tag" style="justify-content:center;display:flex">For Zayyan Amani</p>
+    <h2 class="cta-h">You have the audience.<br>Let's build the <em>system</em><br>that converts it.</h2>
+    <p class="cta-sub">WhatsApp your number below or drop your email. We'll send the next steps and book our follow-up call.</p>
+    <div class="cta-form">
+      <input class="cf-in" type="text" placeholder="WhatsApp or email">
+      <button class="cf-btn">Let's Go</button>
+    </div>
+    <p class="cta-fine">DWY · 90 days · Application-based · Dubai</p>
+  </div>
+</section>
+
+<footer>
+  <div class="fl">BOR <b>Studio</b></div>
+  <div style="display:flex;gap:1.5rem">
+    <a href="#pillars" class="npill" style="font-size:.62rem">The Build</a>
+    <a href="#proof" class="npill" style="font-size:.62rem">Results</a>
+    <a href="#pricing" class="npill" style="font-size:.62rem">Pricing</a>
+  </div>
+  <p class="fc">© 2025 BOR Studio · Brand of Realtors · Dubai</p>
+</footer>
+
+<script>
+// ── Cursor ──────────────────────────────────────────────────
+const dot=document.getElementById('dot'),ring=document.getElementById('ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;dot.style.left=mx+'px';dot.style.top=my+'px';});
+(function L(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(L);})();
+document.querySelectorAll('a,button,.pillar,.pc,.wbt,.igf,.waf,.prc,.ib,.d-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>document.body.classList.add('hov'));
+  el.addEventListener('mouseleave',()=>document.body.classList.remove('hov'));
+});
+
+// ── Progress + Nav ──────────────────────────────────────────
+const bar=document.getElementById('bar'),nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  const p=window.scrollY/(document.body.scrollHeight-window.innerHeight)*100;
+  bar.style.width=p+'%';
+  nav.classList.toggle('s',window.scrollY>60);
+});
+
+// ── Hero particles ──────────────────────────────────────────
+const cv=document.getElementById('heroCanvas'),cx2=cv.getContext('2d');
+let W,H,pts=[];
+const resize=()=>{W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;};
+resize();window.addEventListener('resize',resize);
+class Pt{
+  constructor(){this.r();}
+  r(){this.x=Math.random()*W;this.y=Math.random()*H;this.vx=(Math.random()-.5)*.25;this.vy=(Math.random()-.5)*.25;this.s=Math.random()*1.2+.3;this.a=Math.random()*.25+.04;this.gold=Math.random()>.65;}
+  u(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>W||this.y<0||this.y>H)this.r();}
+  d(){cx2.beginPath();cx2.arc(this.x,this.y,this.s,0,Math.PI*2);cx2.fillStyle=this.gold?`rgba(201,168,76,${this.a})`:`rgba(255,255,255,${this.a*.3})`;cx2.fill();}
+}
+for(let i=0;i<100;i++)pts.push(new Pt());
+(function A(){
+  cx2.clearRect(0,0,W,H);
+  for(let i=0;i<pts.length;i++){
+    for(let j=i+1;j<pts.length;j++){
+      const dx=pts[i].x-pts[j].x,dy=pts[i].y-pts[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<90){cx2.beginPath();cx2.moveTo(pts[i].x,pts[i].y);cx2.lineTo(pts[j].x,pts[j].y);cx2.strokeStyle=`rgba(201,168,76,${.05*(1-d/90)})`;cx2.lineWidth=.4;cx2.stroke();}
+    }
+  }
+  pts.forEach(p=>{p.u();p.d();});
+  requestAnimationFrame(A);
+})();
+
+// ── Scroll reveal ───────────────────────────────────────────
+const io=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting){x.target.classList.add('vis');io.unobserve(x.target);}}),{threshold:.1});
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el=>io.observe(el));
+
+// ── Parallax on hero overlay ────────────────────────────────
+window.addEventListener('scroll',()=>{
+  if(window.scrollY<window.innerHeight){
+    document.querySelector('.hov-over').style.opacity=.8+window.scrollY/window.innerHeight*.2;
+  }
+});
+</script>
+</body>
+</html>
